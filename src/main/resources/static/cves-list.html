@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CVE LIST</title>
+    <style>
+        body{font-family:Arial;padding:20px;}
+        table{width:100%;border-collapse:collapse;margin-top:20px;}
+        th,td{border:1px solid #ccc;padding:6px;font-size:13px;}
+        th{background:#eee;}
+        tr:hover{background:#f9f9f9;cursor:pointer;}
+        .pagination{margin-top:10px;display:flex;gap:10px;justify-content:center;}
+    </style>
+</head>
+<body>
+
+<h2>CVE LIST</h2>
+
+<table id="table">
+    <thead>
+    <tr>
+        <th>CVE ID</th>
+        <th>Source</th>
+        <th>Published</th>
+        <th>Score</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div class="pagination">
+    <button onclick="prevPage()">&lt;</button>
+    <span id="pageInfo"></span>
+    <button onclick="nextPage()">&gt;</button>
+</div>
+
+<script>
+
+// 🔥 DEFAULT PAGE AND SIZE — you forgot this
+let page = 0;
+let size = 10;
+
+// 🔥 Function to load paginated data
+function loadData(){
+    fetch(`/api/cves?page=${page}&size=${size}`)
+        .then(r => r.json())
+        .then(data => {
+
+            const body = document.querySelector("#table tbody");
+            body.innerHTML = "";
+
+            data.content.forEach(c => {
+                const tr = document.createElement("tr");
+                tr.onclick = () => location.href = `/cve-detail.html?id=${c.id}`;
+                tr.innerHTML = `
+                    <td>${c.id}</td>
+                    <td>${c.sourceIdentifier}</td>
+                    <td>${c.published}</td>
+                    <td>${c.baseScore}</td>
+                    <td>${c.vulnStatus}</td>`;
+                body.appendChild(tr);
+            });
+
+            // 🔥 Pagination Text
+            const start = data.pageable.offset + 1;
+            const end = data.pageable.offset + data.numberOfElements;
+            
+            document.getElementById("pageInfo").textContent = `${start} - ${end}`;
+        });
+}
+
+// 🔥 Next Page
+function nextPage(){
+    page++;
+    loadData();
+}
+
+// 🔥 Previous Page
+function prevPage(){
+    if(page > 0){
+        page--;
+        loadData();
+    }
+}
+
+// FIRST LOAD
+loadData();
+
+</script>
+
+</body>
+</html>
